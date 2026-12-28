@@ -1,11 +1,8 @@
 import { Link } from "react-router-dom";
 
-export default function LinkButton({ to, className, children }) {
+export default function LinkButton({ to, className = "", children }) {
   return (
-    <Link
-      to={to}
-      className={`bg-gray-400 dark:bg-gray-600 rounded-md text-sm text-center px-1 ${className}`}
-    >
+    <Link to={to} className={`board-control ${className}`}>
       {children}
     </Link>
   );

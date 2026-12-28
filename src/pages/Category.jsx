@@ -1,20 +1,22 @@
-import { useParams, Link } from "react-router-dom";
-import { useCategoriesStore } from "../store";
+import { Link } from "react-router-dom";
+import { PencilLine } from "lucide-react";
 
-function Category() {
-  const { abbr } = useParams();
-  const { categories } = useCategoriesStore();
-  const currentCategory = categories.find((v) => v.abbr === abbr);
+export default function Category({ abbr, name }) {
   return (
-    <div className="bg-orange-300 flex justify-between items-center px-1">
-      <Link to={"/category/" + abbr} className="text-2xl">
-        {currentCategory?.name ?? abbr}
-      </Link>
-      <Link to={"/writePost/" + abbr} className="border">
-        글쓰기
-      </Link>
-    </div>
+    <header className="board-heading">
+      <h1>
+        {abbr ? (
+          <Link to={`/category/${abbr}`}>{name ?? abbr}</Link>
+        ) : (
+          "전체 글"
+        )}
+      </h1>
+      {abbr && (
+        <Link to={`/writePost/${abbr}`} className="board-primary">
+          <PencilLine size={15} aria-hidden="true" />
+          글쓰기
+        </Link>
+      )}
+    </header>
   );
 }
-
-export default Category;

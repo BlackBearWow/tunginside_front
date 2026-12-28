@@ -1,4 +1,3 @@
-import "./App.css";
 import { useEffect } from "react";
 import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
 import {
@@ -14,14 +13,12 @@ import MyinfoEdit from "./pages/MyinfoEdit";
 import MakeCategory from "./pages/MakeCategory";
 import EditPost from "./pages/EditPost";
 import WritePost from "./pages/WritePost";
-import Category from "./pages/Category";
 import CategoryList from "./pages/CategoryList";
 import Navigation from "./pages/Navigation";
 import Content from "./pages/Content";
 import AdminPage from "./pages/AdminPage";
 import Footer from "./pages/Footer";
 import NotificationPage from "./pages/NotificationPage";
-import FloatingActionButton from "./pages/FloatingActionButton";
 
 function App() {
   const { fetchCategories } = useCategoriesStore();
@@ -32,7 +29,7 @@ function App() {
     fetchCategories();
     fetchMember();
     fetchAnnouncements();
-  }, []);
+  }, [fetchAnnouncements, fetchCategories, fetchMember]);
   useEffect(() => {
     if (isDarkMode) document.documentElement.classList.add("dark");
     else document.documentElement.classList.remove("dark");
@@ -40,14 +37,13 @@ function App() {
 
   return (
     <BrowserRouter>
-      <div className="App bg-gray-50 dark:bg-gray-950 text-gray-950 dark:text-gray-50 flex h-screen overflow-hidden">
-        <div className="max-w-7xl mx-auto flex grow">
-          <Navigation />
-          <div
-            className="flex flex-col grow overflow-y-auto"
-            id="content-scroll"
-          >
-            <FloatingActionButton />
+      <div className="site-shell">
+        <Navigation />
+        <div className="site-layout">
+          <aside className="site-sidebar">
+            <CategoryList />
+          </aside>
+          <main className="site-content" id="content-scroll">
             <Routes>
               <Route path="/signup" element={<Signup />} />
               <Route path="/login" element={<Login />} />
@@ -86,27 +82,11 @@ function App() {
                   </MemberAdminRoute>
                 }
               />
-              <Route
-                path="/category/:abbr"
-                element={
-                  <>
-                    <Category />
-                    <Content />
-                  </>
-                }
-              />
-              <Route
-                path="/"
-                element={
-                  <>
-                    <CategoryList />
-                    <Content />
-                  </>
-                }
-              />
+              <Route path="/category/:abbr" element={<Content />} />
+              <Route path="/" element={<Content />} />
             </Routes>
             <Footer />
-          </div>
+          </main>
         </div>
       </div>
     </BrowserRouter>

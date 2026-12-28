@@ -1,17 +1,13 @@
-import MyButton from "../components/common/MyButton";
 import { Link } from "react-router-dom";
 
 function AdminPage() {
   return (
-    <>
-      <div className="py-1 gap-1 grow">
-        <div className="flex justify-end">
-          <MyButton>
-            <Link to="/makeCategory">카테고리 만들기</Link>
-          </MyButton>
-        </div>
-      </div>
-    </>
+    <div className="compact-page">
+      <h1>관리자 페이지</h1>
+      <Link to="/makeCategory" className="board-primary">
+        카테고리 만들기
+      </Link>
+    </div>
   );
 }
 

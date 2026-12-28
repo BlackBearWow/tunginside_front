@@ -40,36 +40,38 @@ function Myinfo() {
     }
   };
   return (
-    <div className="pt-10 bg-white dark:bg-black grow">
-      <p className="font-semibold text-3xl text-center">내정보</p>
+    <div className="compact-page">
+      <h1>내 정보</h1>
       <form>
         <DisabledInputLabel
           id="userid"
+          label="아이디"
           defaultValue={member.userid}
         ></DisabledInputLabel>
         <DisabledInputLabel
           id="nickname"
+          label="닉네임"
           defaultValue={member.nickname}
         ></DisabledInputLabel>
         <div className="flex justify-end py-1 gap-1">
-          <MyButton>
-            <Link to="/myinfoedit">내정보 변경</Link>
-          </MyButton>
+          <Link to="/myinfoedit" className="board-control">
+            내 정보 수정
+          </Link>
           <MyButton onClick={handleOnClick}>탈퇴하기</MyButton>
         </div>
       </form>
-      <p className="font-semibold text-xl text-center">내 카테고리</p>
+      <h2>내 카테고리</h2>
       {member.categoryList.length > 0 ? (
         member.categoryList.map((v) => (
-          <div key={v.id}>
-            <a>{v.name}</a>
+          <div key={v.id} className="flex items-center justify-between py-1">
+            <Link to={`/category/${v.abbr}`}>{v.name}</Link>
             <MyButton onClick={(e) => handleCategoryDelete(e, v.abbr)}>
               삭제
             </MyButton>
           </div>
         ))
       ) : (
-        <div className="text-center">카테고리가 없습니다</div>
+        <p className="text-sm">카테고리가 없습니다.</p>
       )}
     </div>
   );

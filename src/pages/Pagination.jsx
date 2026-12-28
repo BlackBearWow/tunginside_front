@@ -1,61 +1,46 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import MyButton from "../components/common/MyButton";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
 
-function Pagination({ page, abbr, search }) {
-  const navigate = useNavigate();
-  const [pageList, setPageList] = useState([]);
-  const pageMove = (num) => {
-    if (num <= 0) {
-      num = 1;
-    }
-    let url = "/";
-    if (abbr != undefined) url += `category/${abbr}`;
-    url += `?page=${num}`;
-    if (search) url += `&search=${search}`;
-    navigate(url);
-  };
-  // 자신-3부터 7개가 모일때까지 페이지를 모은다.
-  useEffect(() => {
-    const _pageList = [];
-    for (let i = Number(page) - 2; _pageList.length < 5; i++) {
-      if (i > 0) _pageList.push(i);
-    }
-    setPageList(_pageList);
-    console.log(pageList);
-  }, [page]);
+export default function Pagination({ page, totalPages }) {
+  const { pathname, search } = useLocation();
+  if (totalPages <= 1) return null;
+
+  const current = Math.min(page, totalPages);
+  const first = Math.max(1, Math.min(current - 2, totalPages - 4));
+  const pages = Array.from(
+    { length: Math.min(5, totalPages) },
+    (_, index) => first + index,
+  );
+
+  function pageLink(number) {
+    const query = new URLSearchParams(search);
+    query.delete("post_id");
+    if (number === 1) query.delete("page");
+    else query.set("page", number);
+    return { pathname, search: query.size ? `?${query}` : "" };
+  }
 
   return (
-    <div className="flex justify-center gap-1 pb-3">
-      <MyButton
-        onClick={() => pageMove(Number(page) - 3)}
-        className="px-2 grow"
-      >
-        &lt;
-      </MyButton>
-      {pageList.map((v, idx) =>
-        v == Number(page) ? (
-          <MyButton key={idx} className="px-2 font-black grow">
-            {v}
-          </MyButton>
-        ) : (
-          <MyButton
-            key={idx}
-            onClick={() => pageMove(v)}
-            className="px-2 font-light grow"
-          >
-            {v}
-          </MyButton>
-        ),
+    <nav className="board-pagination" aria-label="페이지 이동">
+      {current > 1 && (
+        <Link to={pageLink(current - 1)} aria-label="이전 페이지">
+          <ChevronLeft size={15} aria-hidden="true" />
+        </Link>
       )}
-      <MyButton
-        onClick={() => pageMove(Number(page) + 3)}
-        className="px-2 grow"
-      >
-        &gt;
-      </MyButton>
-    </div>
+      {pages.map((number) => (
+        <Link
+          key={number}
+          to={pageLink(number)}
+          aria-current={number === page ? "page" : undefined}
+        >
+          {number}
+        </Link>
+      ))}
+      {current < totalPages && (
+        <Link to={pageLink(current + 1)} aria-label="다음 페이지">
+          <ChevronRight size={15} aria-hidden="true" />
+        </Link>
+      )}
+    </nav>
   );
 }
-
-export default Pagination;

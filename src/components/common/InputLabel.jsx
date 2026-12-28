@@ -7,25 +7,21 @@ export default function InputLabel({
   onChange,
   placeholder,
 }) {
-  label = label || name;
+  const id = useId();
   return (
-    <>
-      {!placeholder && (
-        <label htmlFor={name} className="block text-sm/6 font-medium">
-          {label}
-        </label>
-      )}
-      <div className="flex items-center">
-        <input
-          id={name}
-          type={type}
-          name={name}
-          {...(value == undefined ? { defaultValue } : { value })}
-          onChange={onChange}
-          className="rounded grow border border-gray-500 bg-orange-100 p-1 text-base text-gray-900 sm:text-sm/6"
-          placeholder={placeholder}
-        />
-      </div>
-    </>
+    <div className="compact-field">
+      <label htmlFor={id} className={placeholder ? "sr-only" : undefined}>
+        {label || placeholder || name}
+      </label>
+      <input
+        id={id}
+        type={type}
+        name={name}
+        {...(value == undefined ? { defaultValue } : { value })}
+        onChange={onChange}
+        placeholder={placeholder}
+      />
+    </div>
   );
 }
+import { useId } from "react";

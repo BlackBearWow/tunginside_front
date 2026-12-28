@@ -26,8 +26,8 @@ function MyinfoEdit() {
     }
   };
   return (
-    <div className="pt-10 bg-white dark:bg-black grow">
-      <p className="font-semibold text-3xl text-center">내정보 변경하기</p>
+    <div className="compact-page">
+      <h1>내 정보 수정</h1>
       <form onSubmit={handleSubmit}>
         <InputLabel
           name="userid"

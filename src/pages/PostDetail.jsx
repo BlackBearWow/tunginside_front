@@ -1,15 +1,14 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useMemberStore, usePostStore } from "../store";
-import MyButton from "../components/common/MyButton";
 import DeleteModal from "../components/common/DeleteModal";
 import postApi from "../api/postApi.mjs";
 import CommentPage from "./CommentPage";
-import LinkButton from "../components/common/LinkButton";
 import PostBody from "../components/post/PostBody";
 
 function PostDetail({ post_id, getPosts }) {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const { post, fetchPost } = usePostStore();
   const { member } = useMemberStore();
   const [isPostModalOpen, setIsPostModalOpen] = useState(false);
@@ -45,7 +44,9 @@ function PostDetail({ post_id, getPosts }) {
       if (response.status === 200 || response.status === 201) {
         console.log("글 삭제");
         getPosts();
-        navigate(-1);
+        const next = new URLSearchParams(params);
+        next.delete("post_id");
+        navigate({ search: next.size ? `?${next}` : "" }, { replace: true });
       }
     } catch (error) {
       console.error("글 삭제 에러", error);
@@ -55,55 +56,75 @@ function PostDetail({ post_id, getPosts }) {
   useEffect(() => {
     if (post_id != undefined) {
       fetchPost(post_id);
-      window.scrollTo(0, 0);
+      document.getElementById("content-scroll")?.scrollTo({ top: 0 });
     }
   }, [fetchPost, post_id]);
   if (post == null || String(post.id) !== String(post_id)) return null;
   return (
-    <div>
-      <p className="font-semibold">{post.title}</p>
-      <p className="text-gray-500">
-        {post.nickname}({post.ip_addr}) | 조회수{post.view_count} | 추천수
-        {post.post_like_count} | 댓글{post.comment_count}
-      </p>
-      <hr></hr>
-      <PostBody content={post.content} richContent={post.richContent} />
-      <div className="flex justify-center gap-1">
-        <a>{post.post_like_count}</a>
-        <MyButton onClick={handleLikeClick}>좋아요👍</MyButton>
-        <MyButton onClick={handleDislikeClick}>싫어요👎</MyButton>
-        <a>{post.post_dislike_count}</a>
+    <article aria-labelledby="post-detail-title">
+      <header className="post-detail-header">
+        <h2 id="post-detail-title" className="post-detail-title">
+          {post.title}
+        </h2>
+        <div className="post-detail-meta">
+          <span>{post.nickname ?? post.ip_addr ?? "익명"}</span>
+          <time dateTime={post.create_at}>
+            {post.create_at?.slice(0, 16).replace("T", " ")}
+          </time>
+          <span>조회 {post.view_count}</span>
+        </div>
+      </header>
+      <div className="post-detail-body">
+        <PostBody content={post.content} richContent={post.richContent} />
       </div>
-      <div className="flex justify-end gap-1 p-1">
-        {/*내가 쓴 글이거나 익명 글이라면 수정가능*/}
-        {(!post.nickname || (member && post.nickname === member.nickname)) && (
-          <LinkButton className="px-2 py-1" to={`/editPost?post_id=${post_id}`}>
-            수정
-          </LinkButton>
-        )}
-        {!post.nickname && (
-          <MyButton className="px-2" onClick={() => setIsPostModalOpen(true)}>
-            삭제
-          </MyButton>
-        )}
-        {post.nickname &&
-          member &&
-          (post.nickname === member.nickname || member.role === "ADMIN") && (
-            <MyButton className="px-2" onClick={deletePostCallback}>
-              삭제
-            </MyButton>
+      <div className="post-detail-actions">
+        <div>
+          <button
+            type="button"
+            className="board-primary"
+            onClick={handleLikeClick}
+          >
+            추천 {post.post_like_count}
+          </button>
+          <button
+            type="button"
+            className="board-control"
+            onClick={handleDislikeClick}
+          >
+            비추천 {post.post_dislike_count}
+          </button>
+        </div>
+        <div>
+          {(!post.nickname || member?.nickname === post.nickname) && (
+            <Link className="board-control" to={`/editPost?post_id=${post_id}`}>
+              수정
+            </Link>
           )}
+          {(!post.nickname ||
+            member?.nickname === post.nickname ||
+            member?.role === "ADMIN") && (
+            <button
+              type="button"
+              className="board-control"
+              onClick={() =>
+                post.nickname
+                  ? deletePostCallback({})
+                  : setIsPostModalOpen(true)
+              }
+            >
+              삭제
+            </button>
+          )}
+        </div>
       </div>
-      <hr></hr>
       <DeleteModal
         title="글 비밀번호"
         isOpen={isPostModalOpen}
         onClose={() => setIsPostModalOpen(false)}
         onConfirm={deletePostCallback}
       ></DeleteModal>
-      <CommentPage post_id={post_id} />
-      <hr></hr>
-    </div>
+      <CommentPage key={post_id} post_id={post_id} onChange={getPosts} />
+    </article>
   );
 }
 

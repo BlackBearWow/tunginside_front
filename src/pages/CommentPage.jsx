@@ -1,11 +1,33 @@
 import { useEffect, useState } from "react";
-import { useMemberStore, usePostStore } from "../store";
+import { useMemberStore } from "../store";
 import DeleteModal from "../components/common/DeleteModal";
 import InputLabel from "../components/common/InputLabel";
 import MyButton from "../components/common/MyButton";
 import commentApi from "../api/commentApi.mjs";
 
-function CommentPage({ post_id }) {
+function sortComments(comments) {
+  const byId = new Map(
+    comments.map((comment) => [comment.id, { ...comment, replies: [] }]),
+  );
+  const roots = [];
+  for (const comment of byId.values()) {
+    const parent = byId.get(comment.prev_comment_id);
+    if (parent) parent.replies.push(comment);
+    else roots.push(comment);
+  }
+  const sorted = [];
+  const visited = new Set();
+  function visit(comment, depth) {
+    if (visited.has(comment.id)) return;
+    visited.add(comment.id);
+    sorted.push({ ...comment, nestedCount: depth });
+    for (const reply of comment.replies) visit(reply, depth + 1);
+  }
+  for (const root of roots) visit(root, 0);
+  return sorted;
+}
+
+function CommentPage({ post_id, onChange }) {
   const { member } = useMemberStore();
   const [commentId, setCommentId] = useState(1);
   const [comments, setComments] = useState([]);
@@ -15,52 +37,26 @@ function CommentPage({ post_id }) {
   const [isCommentEditOpen, setIsCommentEditOpen] = useState(false);
   const [isCommentModalOpen, setIsCommentModalOpen] = useState(false);
   const [isNestedCommentOpen, setIsNestedCommentOpen] = useState(false);
-  const getComments = async () => {
-    try {
-      // 댓글 정보
-      const response = await commentApi.get(post_id);
-      if (response.status === 200 || response.status === 201) {
-        let _comments = response.data;
-        const commentMap = {};
-        const rootComments = [];
-        _comments.forEach(
-          (comment) =>
-            (commentMap[comment.id] = {
-              ...comment,
-              childComments: [],
-              nestedCount: 0,
-            }),
-        );
-        _comments.forEach((c) => {
-          const current = commentMap[c.id];
-          if (current.prev_comment_id && commentMap[current.prev_comment_id]) {
-            commentMap[current.prev_comment_id].childComments.push(current);
-          } else rootComments.push(current);
-        });
-        const sortedComments = [];
-        const visitedIds = new Set();
+  const [revision, setRevision] = useState(0);
+  const [loadingFailed, setLoadingFailed] = useState(false);
+  const reload = () => setRevision((value) => value + 1);
 
-        const commentTraverse = (comments, depth) => {
-          comments.forEach((c) => {
-            if (!visitedIds.has(c.id)) {
-              visitedIds.add(c.id);
-              c.nestedCount = depth;
-              sortedComments.push(c);
-              if (c.childComments.length > 0)
-                commentTraverse(c.childComments, depth + 1);
-            }
-          });
-        };
-        commentTraverse(rootComments, 0);
-        // console.log(response.data);
-        console.log(sortedComments);
-        setComments(sortedComments);
-      }
-    } catch (error) {
-      console.error("댓글 정보 가져오기 에러", error);
-      alert(JSON.stringify(error.response.data));
-    }
-  };
+  useEffect(() => {
+    let active = true;
+    commentApi.get(post_id).then(
+      ({ data }) => {
+        if (!active) return;
+        setComments(sortComments(data));
+        setLoadingFailed(false);
+      },
+      () => {
+        if (active) setLoadingFailed(true);
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [post_id, revision]);
   const handleEditCommentSubmit = async (e) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
@@ -71,7 +67,7 @@ function CommentPage({ post_id }) {
       if (response.status === 200 || response.status === 201) {
         console.log("댓글수정 성공!");
         setIsCommentEditOpen(false);
-        getComments();
+        reload();
       }
       console.log(response);
     } catch (error) {
@@ -88,7 +84,8 @@ function CommentPage({ post_id }) {
       const response = await commentApi.delete(data);
       if (response.status === 200 || response.status === 201) {
         console.log("댓글삭제 성공!");
-        getComments();
+        reload();
+        onChange();
       }
       console.log(response);
     } catch (error) {
@@ -109,7 +106,8 @@ function CommentPage({ post_id }) {
       const response = await commentApi.write(post_id, data);
       if (response.status === 200 || response.status === 201) {
         console.log("댓글쓰기 성공!");
-        getComments();
+        reload();
+        onChange();
         setIsNestedCommentOpen(false);
         setCommentInput("");
       }
@@ -119,13 +117,19 @@ function CommentPage({ post_id }) {
       alert(JSON.stringify(error.response.data));
     }
   };
-  useEffect(() => {
-    if (post_id != undefined) {
-      getComments(post_id);
-    }
-  }, [post_id]);
   return (
-    <>
+    <section className="comment-section" aria-label="댓글">
+      <h3 className="comment-heading">
+        댓글 <span>{comments.length}</span>
+      </h3>
+      {loadingFailed && (
+        <p className="board-status" role="status">
+          댓글을 불러오지 못했습니다.{" "}
+          <button type="button" onClick={reload}>
+            다시 시도
+          </button>
+        </p>
+      )}
       <DeleteModal
         title="댓글 비밀번호"
         isOpen={isCommentModalOpen}
@@ -133,17 +137,19 @@ function CommentPage({ post_id }) {
         onConfirm={commentDeletemodalCallback}
       ></DeleteModal>
       {comments.map((v) => (
-        <div key={v.id} className={"border ml-" + v.nestedCount}>
-          <div className="flex justify-between">
-            <div className="flex gap-2 items-center">
-              <span>
-                {v.nickname}({v.ip_addr})
-              </span>
-              <span className="text-gray-500 text-sm">
+        <div
+          key={v.id}
+          className="comment-row"
+          style={{ "--comment-indent": Math.min(v.nestedCount, 3) }}
+        >
+          <div className="comment-meta">
+            <div className="comment-author">
+              <strong>{v.nickname ?? v.ip_addr ?? "익명"}</strong>
+              <time dateTime={v.create_at}>
                 {v.create_at.slice(5, 16).replace("T", " ")}
-              </span>
+              </time>
             </div>
-            <div className="flex gap-1">
+            <div className="comment-actions">
               {/* 내가 쓴 댓글이면 수정 버튼이 뜬다 */}
               {member && v.nickname == member.nickname && (
                 <MyButton
@@ -210,9 +216,14 @@ function CommentPage({ post_id }) {
               </MyButton>
             </div>
           </div>
-          <p>{v.content}</p>
+          <p className="comment-body">
+            {v.deleted ? "삭제된 댓글입니다." : v.content}
+          </p>
           {isNestedCommentOpen && v.id == commentId && (
-            <form onSubmit={(e) => handleWriteComment(e, v.id)}>
+            <form
+              className="comment-form"
+              onSubmit={(e) => handleWriteComment(e, v.id)}
+            >
               <InputLabel name="content" label="답글"></InputLabel>
               {!member && (
                 <InputLabel
@@ -225,31 +236,24 @@ function CommentPage({ post_id }) {
             </form>
           )}
           {isCommentEditOpen && v.id == commentId && (
-            <form
-              className="flex flex-col py-1 gap-1"
-              onSubmit={handleEditCommentSubmit}
-            >
+            <form className="comment-form" onSubmit={handleEditCommentSubmit}>
               {isSelectedCommentAnonymous && (
-                <input
-                  className="border rounded"
-                  name="password"
-                  type="password"
-                  placeholder="비밀번호"
-                ></input>
+                <InputLabel name="password" label="비밀번호" type="password" />
               )}
-              <input
-                className="border rounded"
+              <InputLabel
                 name="content"
-                defaultValue={comments.find((v) => v.id == commentId).content}
-              ></input>
-              <div className="flex justify-end">
-                <button className="rounded bg-blue-400 px-2">작성</button>
-              </div>
+                label="댓글 내용"
+                defaultValue={v.content}
+              />
+              <MyButton>수정 저장</MyButton>
             </form>
           )}
         </div>
       ))}
-      <form onSubmit={handleWriteComment}>
+      <form
+        className="comment-form comment-compose"
+        onSubmit={handleWriteComment}
+      >
         <InputLabel
           name="content"
           label="댓글"
@@ -263,9 +267,11 @@ function CommentPage({ post_id }) {
             type="password"
           ></InputLabel>
         )}
-        <MyButton className="px-2">댓글작성</MyButton>
+        <button type="submit" className="board-primary">
+          댓글 작성
+        </button>
       </form>
-    </>
+    </section>
   );
 }
 

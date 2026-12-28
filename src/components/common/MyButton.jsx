@@ -1,9 +1,9 @@
-// components/common/Button.jsx
-export default function MyButton({ children, onClick, className }) {
+export default function MyButton({ children, onClick, className = "", type }) {
   return (
     <button
       onClick={onClick}
-      className={`rounded-md bg-gray-400 dark:bg-gray-600 px-1 text-sm text-center ${className}`}
+      type={type ?? (onClick ? "button" : "submit")}
+      className={`board-control ${className}`}
     >
       {children}
     </button>

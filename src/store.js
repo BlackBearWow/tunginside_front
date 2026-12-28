@@ -21,7 +21,6 @@ const useMemberStore = create((set) => ({
 
 const usePostStore = create((set) => ({
   post: null,
-  posts: [],
   fetchPost: async (post_id) => {
     try {
       // 글 정보
@@ -32,19 +31,6 @@ const usePostStore = create((set) => ({
       }
     } catch (error) {
       console.error("글 정보 가져오기 에러", error);
-      alert(JSON.stringify(error.response.data));
-    }
-  },
-  fetchPosts: async (params) => {
-    try {
-      // 글목록 가져오기
-      const response = await postApi.getList(params);
-      if (response.status === 200 || response.status === 201) {
-        set({ posts: response.data.posts });
-        console.log(response.data);
-      }
-    } catch (error) {
-      console.error("글목록 가져오기 에러", error);
       alert(JSON.stringify(error.response.data));
     }
   },

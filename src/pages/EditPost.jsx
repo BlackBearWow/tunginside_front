@@ -51,35 +51,39 @@ function EditPostForm({ post, fetchPost }) {
   };
 
   return (
-    <div className="flex flex-col flex-auto bg-white dark:bg-black grow">
-      <Link to={"/category/" + post.category_abbr} className="p-1 text-2xl">
-        {category?.name ?? post.category_name}
-      </Link>
-      <hr></hr>
-      <p className="p-1 text-xl">글 수정</p>
-      <hr></hr>
-      <form className="flex flex-col flex-auto gap-y-1" onSubmit={handleSubmit}>
-        {!post.nickname && (
+    <section className="flex flex-col flex-1">
+      <header className="board-heading">
+        <h1>글 수정</h1>
+        <Link to={"/category/" + post.category_abbr} className="board-control">
+          {category?.name ?? post.category_name}
+        </Link>
+      </header>
+      <form className="flex flex-col flex-1 gap-1 py-1" onSubmit={handleSubmit}>
+        <div className="post-editor-fields">
+          {!post.nickname && (
+            <input
+              type="password"
+              placeholder="비밀번호"
+              aria-label="비밀번호"
+              name="password"
+            />
+          )}
           <input
-            type="password"
-            className="border p-1"
-            placeholder="비밀번호"
-            name="password"
-          ></input>
-        )}
-        <input
-          type="text"
-          className="border p-1"
-          placeholder="글제목"
-          name="title"
-          defaultValue={post.title}
-        ></input>
+            type="text"
+            placeholder="글제목"
+            aria-label="글제목"
+            name="title"
+            defaultValue={post.title}
+          />
+        </div>
         <PostBodyEditor editor={editor} />
-        <div className="flex justify-end">
-          <button className="bg-blue-400 rounded p-1 px-3">수정</button>
+        <div className="flex justify-end px-1">
+          <button type="submit" className="board-primary">
+            수정
+          </button>
         </div>
       </form>
-    </div>
+    </section>
   );
 }
 

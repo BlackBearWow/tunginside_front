@@ -27,8 +27,8 @@ function MakeCategory() {
     }
   };
   return (
-    <div className="pt-10 bg-white dark:bg-black grow">
-      <p className="font-semibold text-3xl text-center">카테고리 만들기</p>
+    <div className="compact-page">
+      <h1>카테고리 만들기</h1>
       <form onSubmit={handleSubmit}>
         <InputLabel name="name" label="카테고리 이름"></InputLabel>
         <InputLabel name="abbr" label="카테고리 줄임말(url)"></InputLabel>

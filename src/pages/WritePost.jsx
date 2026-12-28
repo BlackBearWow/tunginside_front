@@ -1,7 +1,6 @@
 import { useNavigate, useParams, Link } from "react-router-dom";
 import { useMemberStore, useCategoriesStore } from "../store";
 import postApi from "../api/postApi.mjs";
-import MyButton from "../components/common/MyButton";
 import PostBodyEditor from "../components/post/PostBodyEditor";
 import {
   getPostBody,
@@ -39,34 +38,38 @@ function WritePost() {
     }
   };
   return (
-    <div className="flex flex-col flex-auto bg-white dark:bg-black grow">
-      <Link to={"/category/" + abbr} className="p-1 text-2xl">
-        {currentCategory?.name ?? abbr}
-      </Link>
-      <hr></hr>
-      <p className="p-1 text-xl">글쓰기</p>
-      <hr></hr>
-      <form className="flex flex-col flex-auto gap-y-1" onSubmit={handleSubmit}>
-        {!member && (
+    <section className="flex flex-col flex-1">
+      <header className="board-heading">
+        <h1>글쓰기</h1>
+        <Link to={"/category/" + abbr} className="board-control">
+          {currentCategory?.name ?? abbr}
+        </Link>
+      </header>
+      <form className="flex flex-col flex-1 gap-1 py-1" onSubmit={handleSubmit}>
+        <div className="post-editor-fields">
+          {!member && (
+            <input
+              type="password"
+              placeholder="비밀번호"
+              aria-label="비밀번호"
+              name="password"
+            />
+          )}
           <input
-            type="password"
-            className="border p-1"
-            placeholder="비밀번호"
-            name="password"
-          ></input>
-        )}
-        <input
-          type="text"
-          className="border p-1"
-          placeholder="글제목"
-          name="title"
-        ></input>
+            type="text"
+            placeholder="글제목"
+            aria-label="글제목"
+            name="title"
+          />
+        </div>
         <PostBodyEditor editor={editor} />
-        <div className="flex justify-end">
-          <MyButton>등록</MyButton>
+        <div className="flex justify-end px-1">
+          <button type="submit" className="board-primary">
+            등록
+          </button>
         </div>
       </form>
-    </div>
+    </section>
   );
 }
 

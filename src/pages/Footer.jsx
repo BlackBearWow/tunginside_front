@@ -1,10 +1,17 @@
+import { ArrowUp } from "lucide-react";
+
 export default function Footer() {
   return (
-    <div className="bg-orange-400 dark:bg-orange-500 p-2 pt-4 pb-14 md:pb-4 text-xs my-1">
-      <p>개인정보 처리 방침</p>
-      <p>사이트 이용 약관</p>
-      <p>ⓒ 2026. tunginside. All rights reserved.</p>
-      <p className="text-xs">제작자: BlackBearWow</p>
-    </div>
+    <footer className="site-footer">
+      <span>© 2026 퉁인사이드 · BlackBearWow</span>
+      <button
+        type="button"
+        onClick={() =>
+          document.getElementById("content-scroll")?.scrollTo({ top: 0 })
+        }
+      >
+        <ArrowUp size={14} aria-hidden="true" /> 맨 위로
+      </button>
+    </footer>
   );
 }
