@@ -1,18 +1,67 @@
 @import "tailwindcss";
 @import "tailwind-scrollbar-hide/v4";
-@variant dark (&:where(.dark, .dark *));
-/* :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-} */
+@custom-variant dark (&:where(.dark, .dark *));
 
-/* body {
-  margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
-} */
+.post-body-editor .post-body {
+  min-height: 12rem;
+  height: 100%;
+  padding: 0.5rem;
+}
+
+.post-body-toolbar :is(button, select) {
+  border-radius: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+}
+
+.post-body-toolbar button[aria-pressed="true"] {
+  background: var(--color-blue-600);
+  color: white;
+}
+
+.post-body-toolbar select {
+  background: var(--color-gray-100);
+}
+
+.dark .post-body-toolbar select {
+  background: var(--color-gray-800);
+}
+
+.post-body :is(h2, h3) {
+  font-weight: 700;
+}
+
+.post-body h2 {
+  font-size: 1.5rem;
+}
+
+.post-body h3 {
+  font-size: 1.25rem;
+}
+
+.post-body :is(ul, ol) {
+  padding-inline-start: 1.5rem;
+}
+
+.post-body ul {
+  list-style: disc;
+}
+
+.post-body ol {
+  list-style: decimal;
+}
+
+.post-body blockquote {
+  border-inline-start: 0.2rem solid var(--color-gray-400);
+  padding-inline-start: 0.75rem;
+}
+
+.post-body p:empty {
+  min-height: 1lh;
+}
+
+@media (max-width: 767px) {
+  .post-body-editor .post-body * {
+    scroll-margin-bottom: 4rem;
+  }
+}

@@ -6,6 +6,7 @@ import DeleteModal from "../components/common/DeleteModal";
 import postApi from "../api/postApi.mjs";
 import CommentPage from "./CommentPage";
 import LinkButton from "../components/common/LinkButton";
+import PostBody from "../components/post/PostBody";
 
 function PostDetail({ post_id, getPosts }) {
   const navigate = useNavigate();
@@ -56,8 +57,8 @@ function PostDetail({ post_id, getPosts }) {
       fetchPost(post_id);
       window.scrollTo(0, 0);
     }
-  }, [post_id]);
-  if (post == null) return null;
+  }, [fetchPost, post_id]);
+  if (post == null || String(post.id) !== String(post_id)) return null;
   return (
     <div>
       <p className="font-semibold">{post.title}</p>
@@ -66,7 +67,7 @@ function PostDetail({ post_id, getPosts }) {
         {post.post_like_count} | 댓글{post.comment_count}
       </p>
       <hr></hr>
-      <div className="whitespace-pre-wrap">{post.content}</div>
+      <PostBody content={post.content} richContent={post.richContent} />
       <div className="flex justify-center gap-1">
         <a>{post.post_like_count}</a>
         <MyButton onClick={handleLikeClick}>좋아요👍</MyButton>

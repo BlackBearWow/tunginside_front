@@ -20,7 +20,7 @@ export default function FloatingActionButton() {
     }
   };
   return (
-    <div className="flex flex-col gap-1 fixed bottom-12 right-4 md:bottom-1">
+    <div className="flex flex-col gap-1 fixed bottom-12 right-4 md:bottom-1 x-10">
       <button
         className="rounded-full border border-gray-500 bg-gray-400 dark:bg-gray-600 p-3 shadow"
         onClick={scrollToTop}

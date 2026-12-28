@@ -8,7 +8,7 @@ function Category() {
   return (
     <div className="bg-orange-300 flex justify-between items-center px-1">
       <Link to={"/category/" + abbr} className="text-2xl">
-        {currentCategory.name}
+        {currentCategory?.name ?? abbr}
       </Link>
       <Link to={"/writePost/" + abbr} className="border">
         글쓰기

@@ -50,7 +50,7 @@ function Navigation() {
       </div>
 
       {/* 바텀 네비게이션 */}
-      <div className="md:hidden fixed bottom-0 right-0 flex min-w-full border-t border-gray-200 bg-white/95 dark:border-gray-800 dark:bg-black/95">
+      <div className="md:hidden z-10 fixed bottom-0 right-0 flex min-w-full border-t border-gray-200 bg-white/95 dark:border-gray-800 dark:bg-black/95">
         <NavigationDrawerMenu className="grow flex justify-center p-3" />
         <Link to="/" className="grow flex justify-center p-3">
           <Search className="w-5 h-5" />

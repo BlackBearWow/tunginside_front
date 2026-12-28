@@ -1,49 +1,59 @@
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { usePostStore, useCategoriesStore } from "../store";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import postApi from "../api/postApi.mjs";
+import PostBodyEditor from "../components/post/PostBodyEditor";
+import {
+  getPostBody,
+  usePostBodyEditor,
+} from "../components/post/postBodyConfig.mjs";
 
 function EditPost() {
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const post_id = searchParams.get("post_id");
-  const { categories } = useCategoriesStore();
+  const postId = searchParams.get("post_id");
   const { post, fetchPost } = usePostStore();
-  const [category, setCategory] = useState({ name: "" });
 
+  useEffect(() => {
+    if (postId) fetchPost(postId);
+  }, [fetchPost, postId]);
+
+  if (!postId) return <p>수정할 글을 찾을 수 없습니다.</p>;
+  if (!post || String(post.id) !== postId)
+    return <p>글을 불러오는 중입니다.</p>;
+
+  return <EditPostForm key={post.id} post={post} fetchPost={fetchPost} />;
+}
+
+function EditPostForm({ post, fetchPost }) {
+  const navigate = useNavigate();
+  const { categories } = useCategoriesStore();
+  const category = categories.find((item) => item.abbr === post.category_abbr);
+  const editor = usePostBodyEditor(post.content, post.richContent);
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!editor) return;
     const formData = new FormData(e.currentTarget);
-    const data = Object.fromEntries(formData.entries());
     try {
-      const response = await postApi.edit(post_id, data);
+      const data = { ...Object.fromEntries(formData), ...getPostBody(editor) };
+      const response = await postApi.edit(post.id, data);
       if (response.status === 200 || response.status === 201) {
         console.log("글 수정 성공");
-        fetchPost(post_id);
+        fetchPost(post.id);
         navigate(-1);
       }
       console.log(response);
     } catch (error) {
       console.error("글 수정 에러", error);
-      alert(JSON.stringify(error.response.data));
+      alert(
+        error.response ? JSON.stringify(error.response.data) : error.message,
+      );
     }
   };
-  useEffect(() => {
-    if (post_id != null) fetchPost(post_id);
-  }, [post_id]);
-
-  useEffect(() => {
-    if (post != null && categories.length > 0) {
-      setCategory(categories.find((v) => v.abbr === post.category_abbr));
-    }
-  }, [post]);
-
-  if (post === null) return <>asdfasf</>;
 
   return (
     <div className="flex flex-col flex-auto bg-white dark:bg-black grow">
       <Link to={"/category/" + post.category_abbr} className="p-1 text-2xl">
-        {category.name}
+        {category?.name ?? post.category_name}
       </Link>
       <hr></hr>
       <p className="p-1 text-xl">글 수정</p>
@@ -64,13 +74,7 @@ function EditPost() {
           name="title"
           defaultValue={post.title}
         ></input>
-        <textarea
-          className="border p-1 flex-auto"
-          cols=""
-          placeholder="글 내용"
-          name="content"
-          defaultValue={post.content}
-        ></textarea>
+        <PostBodyEditor editor={editor} />
         <div className="flex justify-end">
           <button className="bg-blue-400 rounded p-1 px-3">수정</button>
         </div>
